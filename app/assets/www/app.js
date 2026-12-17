@@ -94,7 +94,15 @@ const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x15171c);
+// Graphics pass (Paul-53 12-17): filmic tone mapping, studio gradient backdrop, soft contact shadow.
+renderer.toneMapping = THREE.NoToneMapping;
+scene.background = (() => {
+  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+  const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#2a3040'); gr.addColorStop(0.55, '#171a21'); gr.addColorStop(1, '#0d0f13');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(c); return t;
+})();
 const camera = new THREE.PerspectiveCamera(38, 1, 0.02, 50);
 const HOME = { pos: V3(1.2, 1.35, 3.3), target: V3(0.05, 0.78, 0) };
 camera.position.copy(HOME.pos);
@@ -106,13 +114,19 @@ controls.minDistance = 0.35; controls.maxDistance = 7;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
 
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a2e26, 0.75));
-const key = new THREE.DirectionalLight(0xffffff, 0.85); key.position.set(2, 4, 3); scene.add(key);
-const rim = new THREE.DirectionalLight(0xbfd4ff, 0.35); rim.position.set(-3, 2, -2); scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffffff, 0.25); fill.position.set(0, -2, 1); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xe8eeff, 0x2e241e, 0.6));
+const key = new THREE.DirectionalLight(0xfff3e4, 0.8); key.position.set(2.2, 4, 3); scene.add(key);
+const rim = new THREE.DirectionalLight(0xa9c8ff, 0.7); rim.position.set(-3, 2.4, -2.5); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffe2c4, 0.12); rim2.position.set(-2.5, 1.5, 3); scene.add(rim2);
+const fill = new THREE.DirectionalLight(0xffffff, 0.22); fill.position.set(0, -2, 1); scene.add(fill);
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(2.2, 64), new THREE.MeshBasicMaterial({ color: 0x1d2027 }));
 floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, opacity: 0.75, map: (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.35)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })() }));
+contact.rotation.x = -Math.PI / 2; contact.position.set(0.02, 0.003, 0); scene.add(contact);
 const grid = new THREE.PolarGridHelper(2.2, 8, 6, 64, 0x2a2e37, 0x2a2e37); grid.position.y = 0.001; scene.add(grid);
 
 const root = new THREE.Group(); scene.add(root);
