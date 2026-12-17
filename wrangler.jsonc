@@ -1,0 +1,5 @@
+{
+  "name": "bovine-atlas",
+  "compatibility_date": "2026-10-30",
+  "assets": { "directory": "./app/assets/www" }
+}

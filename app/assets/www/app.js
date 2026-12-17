@@ -533,6 +533,7 @@ canvas.addEventListener('pointerup', e => {
 });
 
 function onTap(hit) {
+  if (window.quizTap && window.quizTap(hit)) return;
   if (!hit) { select(null); return; }
   const m = hit.object, ud = m.userData;
   if (state.mode === 'dissect' && ud.layer === 'muscle') {
@@ -708,7 +709,7 @@ function setMode(mode, silent) {
   if (!silent) { state.sel = null; showHome(); }
   updateLabels();
 }
-$('#modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) setMode(b.dataset.mode); });
+$('#modes').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { window.quizStop && window.quizStop(); setMode(b.dataset.mode); } });
 
 // structure index
 function showIndex() {
@@ -754,7 +755,7 @@ $('#btnHome').addEventListener('click', () => { animateCam(HOME.target.clone(), 
 // primal labels
 const labelsEl = $('#labels');
 function updateLabels() {
-  const on = state.mode === 'primals';
+  const on = state.mode === 'primals' && !state.quiz;
   labelsEl.style.display = on ? '' : 'none';
   if (!on) return;
   if (!labelsEl.childElementCount) {
@@ -766,7 +767,7 @@ function updateLabels() {
 }
 const pv = V3();
 function placeLabels() {
-  if (state.mode !== 'primals') return;
+  if (state.mode !== 'primals' || state.quiz) return;
   const w = canvas.clientWidth, h = canvas.clientHeight, side = Math.sign(camera.position.z - controls.target.z) || 1;
   for (const d of labelsEl.children) {
     const P = PRIMALS[d.dataset.p];

@@ -87,6 +87,15 @@ input[type=range] { width: 100%; accent-color: var(--acc); height: 28px; }
 #err { position: fixed; top: 50%; left: 16px; right: 16px; color: #ff9b9b; text-align: center; }
 #splash { position: fixed; inset: 0; display: grid; place-items: center; color: var(--mut); background: var(--bg); transition: opacity .3s; }
 body.ready #splash { opacity: 0; pointer-events: none; }
+.qscore { display: flex; gap: 14px; font-size: 13px; color: #9aa3b2; margin: 2px 0 8px; }
+.qask { font-size: 18px; line-height: 1.35; margin: 4px 0 10px; }
+.qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qopt { padding: 12px 10px; border-radius: 12px; background: #2b303b; border: 1px solid #3b4250; font-size: 15px; color: inherit; text-align: center; }
+.qopt.good { background: #1f4d33; border-color: #5fbf7f; }
+.qopt.bad { background: #4d1f24; border-color: #e0605f; }
+.qfb { margin: 10px 0 8px; font-size: 15px; line-height: 1.4; }
+.qfb.good { color: #7fd39a; } .qfb.bad { color: #f0a0a0; }
+.qnext { width: 100%; padding: 12px; border-radius: 12px; background: #3a5bd9; border: 0; color: #fff; font-size: 16px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -104,6 +113,7 @@ body.ready #splash { opacity: 0; pointer-events: none; }
     <button data-mode="primals">Primals</button>
     <button data-mode="cuts">Cuts</button>
     <button data-mode="dissect">Dissect</button>
+    <button id="quizBtn">Quiz</button>
   </div>
   <div id="layers"></div>
 </div>
@@ -113,7 +123,7 @@ body.ready #splash { opacity: 0; pointer-events: none; }
 <div id="install"><b>Install on iPhone:</b> tap the Share button in Safari, then <b>Add to Home Screen</b>. It opens fullscreen and works offline after that.<button id="installOk">Got it</button></div>
 <div id="splash">Building the animal…</div>
 <div id="err"></div>
-<script>window.APP_VERSION = '0.1.1';
+<script>window.APP_VERSION = '0.2.0';
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.addEventListener('load', () => {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -127,5 +137,6 @@ window.addEventListener('load', () => {
 <script src="lib/OrbitControls.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="quiz.js"></script>
 </body>
 </html>
