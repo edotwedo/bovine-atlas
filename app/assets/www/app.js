@@ -368,11 +368,12 @@ function buildShell() {
   add('skin', tube([[1.06, 1.2, 0], [1.2, 1.1, 0], [1.33, 0.97, 0], [1.475, 0.83, 0]],
     t => 0.122 - 0.045 * t, t => 0.12 - 0.04 * t, { env: t => 0.35 + 0.65 * Math.pow(Math.sin(Math.PI * Math.min(0.94, t * 1.05 + 0.06)), 0.35), seg: 26, rad: 24, p: 2.4,
       hb: t => (0.16 - 0.07 * t) * (0.35 + 0.65 * Math.pow(Math.sin(Math.PI * Math.min(0.94, t * 1.05 + 0.06)), 0.35)) }), 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.85 } });
-  for (const s of [1, -1]) { // ears
-    const e = new THREE.SphereGeometry(1, 20, 14).scale(0.078, 0.024, 0.046).translate(1.045, 1.17, 0.22 * s);
-    add('skin', e, 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.85 } });
-    const innerEar = new THREE.SphereGeometry(1, 16, 12).scale(0.047, 0.015, 0.005).translate(1.045, 1.17, 0.262 * s);
-    add('skin', innerEar, 0x704536, { region: 'head', mat: { roughness: 0.92 } });
+  for (const s of [1, -1]) { // ears (Paul-53: sideways, slightly drooping, cupped toward the front like a Hereford's)
+    const e = new THREE.SphereGeometry(1, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.62).scale(0.05, 0.034, 0.1)
+      .rotateY(Math.PI / 2 * s).rotateX(0.32 * s).translate(1.05, 1.165, 0.235 * s);
+    add('skin', e, 0xffffff, { region: 'ear', mat: { vertexColors: true, roughness: 0.85, side: THREE.DoubleSide } });
+    const innerEar = new THREE.SphereGeometry(1, 16, 10).scale(0.006, 0.022, 0.07).rotateX(0.32 * s).translate(1.068, 1.155, 0.26 * s);
+    add('skin', innerEar, 0xb77a66, { region: 'ear', mat: { roughness: 0.95 } });
   }
   // Face landmarks make the generic polled beef animal readable without implying a specific breed.
   // The sculpted volumes are illustrative; they are not a scanned specimen.
@@ -428,7 +429,7 @@ function buildShell() {
 // ---------- primal mapping ----------
 function roundLineX(y) { return -0.7 + (1.15 - y) * 0.375; }
 function primalAt(x, y, z, region) {
-  if (region === 'head' || region === 'tail') return 'none';
+  if (region === 'head' || region === 'tail' || region === 'ear') return 'none';
   if (region === 'foreleg') return y < 0.36 ? 'none' : y < 0.66 ? 'foreshank' : (y < 0.78 ? 'brisket' : 'chuck');
   if (region === 'hindleg') return y < 0.38 ? 'none' : y < 0.62 ? 'hindshank' : 'round';
   if (region === 'neck') return 'chuck';
