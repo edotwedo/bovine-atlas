@@ -433,16 +433,38 @@ function paintShell() {
         if (m.userData.layer === 'skin') c.lerp(base, 0.12);
       } else {
         c.copy(base);
-        if (m.userData.layer === 'skin') { // countershading + white face blaze for readability
-          const shade = THREE.MathUtils.clamp((y - 0.5) * 0.35, -0.08, 0.12);
-          c.offsetHSL(0, 0, shade);
-          if (m.userData.region === 'head' && Math.abs(z) < 0.05 && y < 1.15) c.lerp(new THREE.Color(0xeee6d8), 0.85);
-        }
+        if (m.userData.layer === 'skin') hereford(c, x, y, z, m.userData.region);
       }
       col.setXYZ(i, c.r, c.g, c.b);
     }
     col.needsUpdate = true;
   }
+}
+
+// Skin look (Paul-53, 12-17, Phil: "make it look like a cow"): Hereford pattern, the classic beef breed.
+// Deep red body, white face, crest, brisket, underline, switch and lower legs; soft hair mottling from
+// cheap value noise so the hide doesn't read as plastic. Artistic only: no anatomy facts depend on it.
+const HF_RED = new THREE.Color(0x5e200e), HF_DARK = new THREE.Color(0x34120a), HF_WHITE = new THREE.Color(0xf2ece0);
+function hfNoise(x, y, z) {
+  const h = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const f = 9, X = x * f, Y = y * f, Z = z * f, xi = Math.floor(X), yi = Math.floor(Y), zi = Math.floor(Z);
+  const u = X - xi, v = Y - yi, w = Z - zi, L = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
+  return L(L(L(h(xi, yi, zi), h(xi + 1, yi, zi), u), L(h(xi, yi + 1, zi), h(xi + 1, yi + 1, zi), u), v),
+           L(L(h(xi, yi, zi + 1), h(xi + 1, yi, zi + 1), u), L(h(xi, yi + 1, zi + 1), h(xi + 1, yi + 1, zi + 1), u), v), w);
+}
+function hereford(c, x, y, z, region) {
+  const n = hfNoise(x, y, z), n2 = hfNoise(x * 3.1 + 5, y * 3.1, z * 3.1);
+  c.copy(HF_RED).lerp(HF_DARK, THREE.MathUtils.clamp((1.25 - y) * 0.25 + (n - 0.5) * 0.35, 0, 0.55));
+  c.offsetHSL(0, 0, (n2 - 0.5) * 0.05 + THREE.MathUtils.clamp((y - 1.0) * 0.12, -0.03, 0.05));
+  let white = 0;
+  if (region === 'head') white = 0.97;
+  if (region === 'tail') white = THREE.MathUtils.smoothstep(0.62, 0.5, y);
+  white = Math.max(white, THREE.MathUtils.smoothstep(0.78, 0.66, y) * (Math.abs(z) < 0.28 ? 1 : 0.6));
+  white = Math.max(white, THREE.MathUtils.smoothstep(0.45, 0.3, y));
+  if (x > 0.75 && region !== 'head') white = Math.max(white, THREE.MathUtils.smoothstep(1.0, 0.82, y) * THREE.MathUtils.smoothstep(0.75, 0.95, x));
+  if (region !== 'head' && x > 0.9 && y > 1.1) white = Math.max(white, THREE.MathUtils.smoothstep(0.55, 0.2, Math.abs(z) * 6) * 0.85);
+  white = THREE.MathUtils.clamp(white + (n - 0.5) * 0.25 * (white > 0.05 && white < 0.95 ? 1 : 0), 0, 1);
+  c.lerp(HF_WHITE.clone().offsetHSL(0, 0, (n2 - 0.5) * 0.04), white);
 }
 
 function primalOfMesh(m) {
@@ -647,7 +669,7 @@ function showHome() {
     const controlsHint = desktop
       ? 'Left-drag to rotate · scroll to zoom · right-drag to pan · click to identify'
       : 'Drag to rotate · pinch to zoom · two fingers to pan · tap to identify';
-    sheetBody.innerHTML = `<div class="h"><div><div class="ttl">Bovine Atlas</div><div class="lat">${controlsHint}</div></div></div>
+    sheetBody.innerHTML = `<div class="h"><div><div class="ttl">Meat Cutter Atlas · Beef</div><div class="lat">${controlsHint}</div></div></div>
       <div class="row wrap"><span class="lbl">Fidelity</span>${Object.keys(FIDELITY).map(badge).join('')}</div>
       <div class="fid">${esc(REVIEW_NOTE)}</div>`;
   }
@@ -752,7 +774,7 @@ function showSources(hl) {
     <div class="gh">What is accurate today</div>
     <p>Bone counts and identities (C7 T13 L6 S5, 13 rib pairs with 8 sternal), the order of bones in each limb, muscle names and their cut mappings, and the primal boundary rules are taken from the references.</p>
     <p>Bone positions are proportional approximations. Muscle shapes, seams and fat depth are schematic and will be replaced with segmented reference meshes.</p>
-    <div class="gh">About</div><p>Bovine Atlas ${esc(window.APP_VERSION || '')} · works fully offline · Three.js r147 (MIT).</p>`;
+    <div class="gh">About</div><p>Meat Cutter Atlas ${esc(window.APP_VERSION || '')} · works fully offline · Three.js r147 (MIT).</p>`;
   $('#panel').classList.add('open');
 }
 $('#panel').addEventListener('click', e => {
