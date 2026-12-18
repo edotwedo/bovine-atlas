@@ -1,0 +1,67 @@
+// Course questions (Paul-53, 12-17): taken from the UFCW 367 Meat-Cutter Apprenticeship portal,
+// Week 4 "Identifying Primals" materials: Primal ID quiz, Retail Beef Cuts chart (Certified Angus Beef),
+// Beef Cuts: Primal & Subprimal Weights and Yields (Beef Checkoff / NAMP), and Calculating Beef Yield Grade
+// (SDSU Extension). Each entry: q, a (right answer), w (wrong options), src, and primal to light up (optional).
+const COURSE_SRC = {
+  chart: 'Week 4 · Retail Beef Cuts chart',
+  yields: 'Week 4 · Primal & Subprimal Weights and Yields',
+  grade: 'Week 4 · Calculating Beef Yield Grade',
+  pid: 'Week 4 · Primal ID quiz',
+};
+const COURSE = [
+  // Primal ID quiz + retail chart: which primal is this retail cut from?
+  ...[
+    ['Flank steak', 'flank'], ['Flap', 'flank'],
+    ['Skirt steak', 'plate'], ['Short ribs (plate)', 'plate'],
+    ['Brisket flat', 'brisket'], ['Brisket point', 'brisket'],
+    ['Flat iron steak', 'chuck'], ['Top blade steak', 'chuck'], ['Mock tender steak', 'chuck'], ['Denver cut', 'chuck'],
+    ['Petite chuck tender roast', 'chuck'], ['Chuck eye steak', 'chuck'], ['Ranch steak', 'chuck'], ['Sierra cut', 'chuck'],
+    ['Delmonico (ribeye steak)', 'rib'], ['Cowboy steak', 'rib'], ['Prime rib', 'rib'], ['Back ribs', 'rib'], ['Rib satay', 'rib'],
+    ['Strip steak', 'shortloin'], ['T-bone steak', 'shortloin'], ['Porterhouse steak', 'shortloin'], ['Filet mignon', 'shortloin'],
+    ['Tri-tip roast', 'sirloin'], ['Coulotte steak', 'sirloin'], ['Ball tip steak', 'sirloin'], ['Bottom sirloin flap meat', 'sirloin'],
+    ['Rump roast', 'round'], ['Eye of round roast', 'round'], ['Top round London broil', 'round'], ['Sirloin tip center roast', 'round'],
+    ['Butterfly top round steak', 'round'], ['Bottom round steak', 'round'],
+    ['Shank cross cut', 'foreshank'],
+  ].map(([cut, p]) => ({ kind: 'cprimal', q: `On the Week 4 chart, which primal is the <b>${cut}</b> under?`, a: p, src: COURSE_SRC.chart, primal: p })),
+
+  // Weights and yields booklet (1300 lb steer, Choice, YG3, 62% dressing)
+  { q: 'Which primal is the biggest share of the carcass (29%)?', a: 'Chuck', w: ['Round', 'Loin', 'Rib'], src: COURSE_SRC.yields, primal: 'chuck' },
+  { q: 'About what share of the carcass is the <b>Round</b>?', a: '22%', w: ['9%', '16%', '29%'], src: COURSE_SRC.yields, primal: 'round' },
+  { q: 'About what share of the carcass is the <b>Rib</b>?', a: '9%', w: ['5%', '16%', '22%'], src: COURSE_SRC.yields, primal: 'rib' },
+  { q: 'About what share of the carcass is the <b>Loin</b> (short loin + sirloin)?', a: '16%', w: ['9%', '22%', '29%'], src: COURSE_SRC.yields, primal: 'shortloin' },
+  { q: 'The booklet\'s example animal is a 1300 lb steer. What is its dressing percentage?', a: '62%', w: ['50%', '72%', '85%'], src: COURSE_SRC.yields },
+  { q: 'In the yields booklet, which subprimal is the <b>Mock tender</b>?', a: 'Chuck tender', w: ['Teres major', 'Clod heart', 'Chuck eye'], src: COURSE_SRC.yields, primal: 'chuck' },
+  { q: 'The <b>Shoulder petite tender</b> comes from which muscle?', a: 'Teres major', w: ['Chuck tender', 'Clod top blade', 'Ribeye cap'], src: COURSE_SRC.yields, primal: 'chuck' },
+  { q: 'The <b>Flat iron steak</b> comes from which chuck subprimal?', a: 'Clod top blade', w: ['Clod heart', 'Chuck roll', 'Chuck eye'], src: COURSE_SRC.yields, primal: 'chuck' },
+  { q: 'About half the chuck (50%) goes to what?', a: 'Stew and ground beef trim', w: ['Chuck roll', 'Fat and bone loss', 'Short ribs'], src: COURSE_SRC.yields, primal: 'chuck' },
+  { q: 'Which rib subprimal is the biggest by weight?', a: 'Ribeye roll', w: ['Short ribs', 'Blade meat (lifter)', 'Peeled cap'], src: COURSE_SRC.yields, primal: 'rib' },
+  { q: 'The <b>Ribeye cap steak</b> is cut from which subprimal?', a: 'Peeled cap', w: ['Ribeye roll', 'Blade meat', 'Short ribs'], src: COURSE_SRC.yields, primal: 'rib' },
+  { q: 'The <b>Hanging tender</b> is listed with which primal\'s trim in the booklet?', a: 'Loin', w: ['Rib', 'Plate', 'Chuck'], src: COURSE_SRC.yields, primal: 'shortloin' },
+  { q: 'In the IMPS/NAMP system, what does NAMP publish for buyers?', a: 'The Meat Buyer\'s Guide', w: ['USDA quality grades', 'The yield grade equation', 'Retail price lists'], src: COURSE_SRC.yields },
+  { q: 'IMPS numbers are kept by which agency?', a: 'USDA Agricultural Marketing Service', w: ['FDA', 'NAMP', 'Beef Checkoff'], src: COURSE_SRC.yields },
+  { q: 'What year was the USDA meat-grading system set up?', a: '1927', w: ['1906', '1946', '1967'], src: COURSE_SRC.yields },
+  { q: 'Who pays for USDA quality and yield grading?', a: 'The meat packers', w: ['The USDA', 'Ranchers', 'Grocery stores'], src: COURSE_SRC.yields },
+  { q: 'How many USDA quality grades are there for beef?', a: 'Eight', w: ['Three', 'Five', 'Ten'], src: COURSE_SRC.yields },
+  { q: 'Which is the top USDA quality grade?', a: 'Prime', w: ['Choice', 'Select', 'Standard'], src: COURSE_SRC.yields },
+  { q: 'Which is the lowest USDA quality grade?', a: 'Canner', w: ['Cutter', 'Utility', 'Commercial'], src: COURSE_SRC.yields },
+  { q: 'Quality grade is judged on marbling, maturity, texture and what else?', a: 'Appearance', w: ['Weight', 'Breed', 'Backfat'], src: COURSE_SRC.yields },
+  { q: 'Marbling means what?', a: 'Fat inside the muscle', w: ['Fat on the outside', 'Kidney fat', 'Connective tissue'], src: COURSE_SRC.yields },
+
+  // Yield grade handout (SDSU Extension)
+  { q: 'Yield grade 1 to 5: which number has the best cutability?', a: 'YG 1', w: ['YG 3', 'YG 5', 'They are all equal'], src: COURSE_SRC.grade },
+  { q: 'Which of these is NOT one of the 4 yield grade factors?', a: 'Marbling', w: ['Hot carcass weight', 'Ribeye area', 'Backfat thickness'], src: COURSE_SRC.grade },
+  { q: 'A carcass is ribbed between which ribs to measure the ribeye?', a: '12th and 13th', w: ['5th and 6th', '10th and 11th', '13th and 14th'], src: COURSE_SRC.grade, primal: 'rib' },
+  { q: 'Ribbing between the 12th and 13th rib separates what?', a: 'Forequarter from hindquarter', w: ['Chuck from rib', 'Loin from round', 'Left side from right'], src: COURSE_SRC.grade },
+  { q: 'On a ribeye grid, how many dots make one square inch?', a: '10', w: ['4', '25', '100'], src: COURSE_SRC.grade, primal: 'rib' },
+  { q: 'Backfat is measured how far up the ribeye from the backbone end?', a: '¾ of the way', w: ['¼ of the way', 'Halfway', 'At the very tip'], src: COURSE_SRC.grade },
+  { q: 'What does KPH stand for?', a: 'Kidney, pelvic and heart fat', w: ['Knuckle, plate and hip', 'Kill, process, hang', 'Kidney, pancreas and heart'], src: COURSE_SRC.grade },
+  { q: 'Which yield grade factor is the most subjective?', a: 'KPH', w: ['Hot carcass weight', 'Backfat', 'Ribeye area'], src: COURSE_SRC.grade },
+  { q: 'Preliminary yield grade starts at 2.0. How much is added per 0.1 in of backfat?', a: '0.25', w: ['0.1', '0.3', '0.5'], src: COURSE_SRC.grade },
+  { q: 'A 600 lb hot carcass needs what ribeye area?', a: '11.0 sq in', w: ['9.0 sq in', '12.2 sq in', '14.0 sq in'], src: COURSE_SRC.grade },
+  { q: 'For every 25 lb more hot carcass weight, required ribeye area goes up by…', a: '0.3 sq in', w: ['0.1 sq in', '1.0 sq in', '0.5 sq in'], src: COURSE_SRC.grade },
+  { q: 'Each square inch of ribeye MORE than required does what to the yield grade?', a: 'Subtracts 0.3', w: ['Adds 0.3', 'Subtracts 1.0', 'Nothing'], src: COURSE_SRC.grade },
+  { q: 'KPH starts at 3.5%. Each 0.5% above that…', a: 'Adds 0.1', w: ['Subtracts 0.1', 'Adds 0.3', 'Adds 0.5'], src: COURSE_SRC.grade },
+  { q: 'A calculated yield grade of 3.9 is graded as…', a: 'YG 3', w: ['YG 4', 'YG 3.9', 'YG 3.5'], src: COURSE_SRC.grade },
+  { q: 'Worked example: 0.4 in backfat, 700 lb, 14.0 sq in ribeye, 2% KPH. Final yield grade?', a: 'YG 2', w: ['YG 1', 'YG 3', 'YG 4'], src: COURSE_SRC.grade },
+  { q: 'Hot carcass weight is taken when?', a: 'Leaving the harvest floor, before chilling', w: ['After 24 h in the cooler', 'At the retail counter', 'On the live animal'], src: COURSE_SRC.grade },
+];

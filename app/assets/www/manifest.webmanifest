@@ -1,6 +1,6 @@
 {
-  "name": "Bovine Atlas",
-  "short_name": "Bovine Atlas",
+  "name": "Meat Cutter Atlas",
+  "short_name": "Cutter Atlas",
   "description": "Offline 3D bovine anatomy and butchery trainer",
   "start_url": "./index.html",
   "scope": "./",

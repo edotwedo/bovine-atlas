@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Bovine Atlas</title>
+<title>Meat Cutter Atlas · Beef</title>
 <meta name="theme-color" content="#15171c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Bovine Atlas">
+<meta name="apple-mobile-web-app-title" content="Cutter Atlas">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -87,6 +87,7 @@ input[type=range] { width: 100%; accent-color: var(--acc); height: 28px; }
 #err { position: fixed; top: 50%; left: 16px; right: 16px; color: #ff9b9b; text-align: center; }
 #splash { position: fixed; inset: 0; display: grid; place-items: center; color: var(--mut); background: var(--bg); transition: opacity .3s; }
 body.ready #splash { opacity: 0; pointer-events: none; }
+.qmode{display:flex;gap:6px;margin:6px 0}.qmode button{flex:1;padding:6px 8px;border-radius:8px;border:1px solid #3a4152;background:#1b1f28;color:#cfd6e4;font:inherit;font-size:13px}.qmode button.on{background:#2f6fed;border-color:#2f6fed;color:#fff}
 .qscore { display: flex; gap: 14px; font-size: 13px; color: #9aa3b2; margin: 2px 0 8px; }
 .qask { font-size: 18px; line-height: 1.35; margin: 4px 0 10px; }
 .qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -103,7 +104,7 @@ body.ready #splash { opacity: 0; pointer-events: none; }
 <div id="labels" style="display:none"></div>
 <div id="top">
   <div class="bar">
-    <div class="brand">Bovine Atlas<small>Anatomy · butchery trainer</small></div>
+    <div class="brand">Meat Cutter Atlas<small>Beef · anatomy, cuts, class quiz</small></div>
     <button class="ib" id="btnHome" aria-label="Reset view">⟲</button>
     <button class="ib" id="btnIndex" aria-label="Structure index">☰</button>
     <button class="ib" id="btnInfo" aria-label="Sources and fidelity">ⓘ</button>
@@ -118,7 +119,7 @@ body.ready #splash { opacity: 0; pointer-events: none; }
   <div id="layers"></div>
 </div>
 <div id="sheet"><div id="sheetBody"></div></div>
-<div id="panel"><div class="ph"><span>Bovine Atlas</span><button class="ib" data-act="pclose">✕</button></div><div id="panelBody"></div></div>
+<div id="panel"><div class="ph"><span>Meat Cutter Atlas</span><button class="ib" data-act="pclose">✕</button></div><div id="panelBody"></div></div>
 <div id="toast"></div>
 <div id="install"><b>Install on iPhone:</b> tap the Share button in Safari, then <b>Add to Home Screen</b>. It opens fullscreen and works offline after that.<button id="installOk">Got it</button></div>
 <div id="splash">Building the animal…</div>
@@ -137,6 +138,7 @@ window.addEventListener('load', () => {
 <script src="lib/OrbitControls.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="course.js"></script>
 <script src="quiz.js"></script>
 </body>
 </html>
