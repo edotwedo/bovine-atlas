@@ -467,7 +467,11 @@ function paintShell() {
         if (m.userData.layer === 'skin') c.lerp(base, 0.12);
       } else {
         c.copy(base);
-        if (m.userData.layer === 'skin') hereford(c, x, y, z, m.userData.region);
+        if (m.userData.layer === 'skin') {
+          hereford(c, x, y, z, m.userData.region);
+          const nrm = g.attributes.normal; // fake ambient occlusion: undersides and creases a touch darker
+          if (nrm) c.multiplyScalar(0.8 + 0.2 * THREE.MathUtils.smoothstep(-0.9, 0.4, nrm.getY(i) * (m.scale.y < 0 ? -1 : 1)));
+        }
       }
       col.setXYZ(i, c.r, c.g, c.b);
     }
@@ -478,7 +482,7 @@ function paintShell() {
 // Skin look (Paul-53, 12-17, Phil: "make it look like a cow"): Hereford pattern, the classic beef breed.
 // Deep red body, white face, crest, brisket, underline, switch and lower legs; soft hair mottling from
 // cheap value noise so the hide doesn't read as plastic. Artistic only: no anatomy facts depend on it.
-const HF_RED = new THREE.Color(0x5e200e), HF_DARK = new THREE.Color(0x34120a), HF_WHITE = new THREE.Color(0xf2ece0);
+const HF_RED = new THREE.Color(0x66200b), HF_DARK = new THREE.Color(0x34120a), HF_WHITE = new THREE.Color(0xf2ece0);
 function hfNoise(x, y, z) {
   const h = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
   const f = 9, X = x * f, Y = y * f, Z = z * f, xi = Math.floor(X), yi = Math.floor(Y), zi = Math.floor(Z);
@@ -493,7 +497,7 @@ function hereford(c, x, y, z, region) {
   let white = 0;
   if (region === 'head') white = 0.97;
   if (region === 'tail') white = THREE.MathUtils.smoothstep(0.62, 0.5, y);
-  white = Math.max(white, THREE.MathUtils.smoothstep(0.78, 0.66, y) * (Math.abs(z) < 0.28 ? 1 : 0.6));
+  white = Math.max(white, THREE.MathUtils.smoothstep(0.7, 0.6, y) * (Math.abs(z) < 0.22 ? 1 : 0.5));
   white = Math.max(white, THREE.MathUtils.smoothstep(0.45, 0.3, y));
   if (x > 0.75 && region !== 'head') white = Math.max(white, THREE.MathUtils.smoothstep(1.0, 0.82, y) * THREE.MathUtils.smoothstep(0.75, 0.95, x));
   if (region !== 'head' && x > 0.9 && y > 1.1) white = Math.max(white, THREE.MathUtils.smoothstep(0.55, 0.2, Math.abs(z) * 6) * 0.85);
@@ -917,6 +921,13 @@ function frame(now) {
 // ---------- boot ----------
 function boot() {
   buildSkeleton(); buildMuscles(); buildShell();
+  // Hide sheen (Paul-53): hair catches light at grazing angles. Physical material only on the skin layer.
+  for (const m of meshes) if (m.userData.layer === 'skin' && m.material.vertexColors && m.userData.region !== 'hoof') {
+    const o = m.material;
+    m.material = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, sheen: 0.3,
+      sheenRoughness: 0.6, sheenColor: new THREE.Color(0xb06a48), transparent: o.transparent, opacity: o.opacity, side: o.side });
+    o.dispose();
+  }
   const done = new Set();
   for (const st of Object.values(S)) {
     const trunk = /^(C\d|T\d|L\d|rib_|sternum|sacrum|scapula|os_coxae)/.test(st.sid);
