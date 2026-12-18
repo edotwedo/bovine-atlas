@@ -110,6 +110,8 @@ const controls = new THREE.OrbitControls(camera, canvas);
 controls.target.copy(HOME.target);
 controls.enableDamping = true; controls.dampingFactor = 0.09;
 controls.rotateSpeed = 0.8; controls.zoomSpeed = 1.0; controls.panSpeed = 0.8;
+// Keep desktop controls conventional and explicit: left-drag rotates, wheel zooms, right-drag pans.
+controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 controls.minDistance = 0.35; controls.maxDistance = 7;
 controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 controls.update();
@@ -641,7 +643,11 @@ function showHome() {
       <div class="fid">${esc(FIDELITY.schem.text)} Seams open along schematic directions, not along true fascial planes yet.</div>`;
     $('#explode').addEventListener('input', e => { state.explode = +e.target.value; applyExplode(); });
   } else {
-    sheetBody.innerHTML = `<div class="h"><div><div class="ttl">Bovine Atlas</div><div class="lat">Drag to rotate · pinch to zoom · two fingers to pan · tap to identify</div></div></div>
+    const desktop = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const controlsHint = desktop
+      ? 'Left-drag to rotate · scroll to zoom · right-drag to pan · click to identify'
+      : 'Drag to rotate · pinch to zoom · two fingers to pan · tap to identify';
+    sheetBody.innerHTML = `<div class="h"><div><div class="ttl">Bovine Atlas</div><div class="lat">${controlsHint}</div></div></div>
       <div class="row wrap"><span class="lbl">Fidelity</span>${Object.keys(FIDELITY).map(badge).join('')}</div>
       <div class="fid">${esc(REVIEW_NOTE)}</div>`;
   }
@@ -804,18 +810,25 @@ window.handleBack = () => {
 // ---------- resize + loop ----------
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // portrait phones: pull back so the whole animal fits
+  // Portrait phones need a wider view; desktop uses a moderate lens to keep anatomy readable.
   camera.fov = w < h ? 50 : 38;
   camera.updateProjectionMatrix();
-  // fit the whole animal (~2.5 m nose to tail) across the screen width
+  // Fit the nose, tail, hooves and head with breathing room in the actual viewport.
   const hfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect);
-  const dist = Math.max(3.2, 1.45 / Math.tan(hfov / 2));
+  const fitWidth = 2.85 / (2 * Math.tan(hfov / 2));
+  const fitHeight = 1.65 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  const dist = Math.max(w < h ? 3.2 : 0, fitWidth, fitHeight) * 1.18;
   const dir = V3(0.34, 0.16, 1).normalize();
-  HOME.target.set(0.2, w < h ? 0.5 : 0.72, 0);
+  // Aim a little to the cow's right so its long body reads centered from the three-quarter view.
+  HOME.target.set(0.31, w < h ? 0.54 : 0.72, -0.05);
   HOME.pos.copy(HOME.target).addScaledVector(dir, dist);
   if (!resize.done) { camera.position.copy(HOME.pos); controls.target.copy(HOME.target); resize.done = true; }
+  else if (!state.sel && !state.primalSel && !state.cut && !state.quiz) {
+    camera.position.copy(HOME.pos); controls.target.copy(HOME.target); controls.update();
+  }
   controls.maxDistance = dist * 1.8;
 }
 window.addEventListener('resize', resize);
