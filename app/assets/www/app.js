@@ -1,5 +1,5 @@
 'use strict';
-/* Bovine Atlas — procedural 3D bovine anatomy for butchery training.
+/* Meat Cutter Atlas — procedural 3D bovine anatomy for butchery training.
    Coordinates: metres, x = cranial (head), y = up, z = left lateral. Ground at y = 0.
    Paired structures are built on the left side and mirrored. */
 
@@ -369,8 +369,29 @@ function buildShell() {
     t => 0.122 - 0.045 * t, t => 0.12 - 0.04 * t, { env: t => 0.35 + 0.65 * Math.pow(Math.sin(Math.PI * Math.min(0.94, t * 1.05 + 0.06)), 0.35), seg: 26, rad: 24, p: 2.4,
       hb: t => (0.16 - 0.07 * t) * (0.35 + 0.65 * Math.pow(Math.sin(Math.PI * Math.min(0.94, t * 1.05 + 0.06)), 0.35)) }), 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.85 } });
   for (const s of [1, -1]) { // ears
-    const e = tube([[1.13, 1.16, 0.09 * s], [1.1, 1.18, 0.17 * s], [1.08, 1.17, 0.24 * s]], 0.01, 0.045, { env: 'spindle', seg: 10, rad: 10 });
+    const e = new THREE.SphereGeometry(1, 20, 14).scale(0.078, 0.024, 0.046).translate(1.045, 1.17, 0.22 * s);
     add('skin', e, 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.85 } });
+    const innerEar = new THREE.SphereGeometry(1, 16, 12).scale(0.047, 0.015, 0.005).translate(1.045, 1.17, 0.262 * s);
+    add('skin', innerEar, 0x704536, { region: 'head', mat: { roughness: 0.92 } });
+  }
+  // Face landmarks make the generic polled beef animal readable without implying a specific breed.
+  // The sculpted volumes are illustrative; they are not a scanned specimen.
+  const cranium = new THREE.SphereGeometry(1, 24, 18).scale(0.14, 0.105, 0.125).translate(1.17, 1.125, 0);
+  add('skin', cranium, 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.86 } });
+  const muzzle = new THREE.SphereGeometry(1, 24, 18).scale(0.09, 0.067, 0.112).translate(1.48, 0.833, 0);
+  add('skin', muzzle, 0x603b2c, { region: 'head', mat: { roughness: 0.88 } });
+  const nosePad = new THREE.SphereGeometry(1, 20, 14).scale(0.025, 0.052, 0.083).translate(1.555, 0.84, 0);
+  add('skin', nosePad, 0x34221c, { region: 'head', mat: { roughness: 0.74 } });
+  for (const s of [1, -1]) {
+    // Eyes sit on the lateral face; small socket + glossy eye + a subtle upper lid.
+    const socket = new THREE.SphereGeometry(1, 18, 14).scale(0.034, 0.027, 0.019).translate(1.245, 1.085, 0.112 * s);
+    add('skin', socket, 0x563623, { region: 'head', mat: { roughness: 0.94 } });
+    const eye = new THREE.SphereGeometry(1, 16, 12).scale(0.018, 0.017, 0.011).translate(1.25, 1.087, 0.127 * s);
+    add('skin', eye, 0x171411, { region: 'head', mat: { roughness: 0.23, metalness: 0.02 } });
+    const nostril = new THREE.SphereGeometry(1, 12, 10).scale(0.011, 0.018, 0.008).translate(1.505, 0.855, 0.094 * s);
+    add('skin', nostril, 0x201512, { region: 'head', mat: { roughness: 0.38 } });
+    const lid = tube([[1.215, 1.101, 0.119 * s], [1.245, 1.111, 0.127 * s], [1.278, 1.102, 0.119 * s]], 0.004, 0.004, { env: 'rod', seg: 10, rad: 8 });
+    add('skin', lid, 0x4d3022, { region: 'head', mat: { roughness: 0.9 } });
   }
   // legs (left, mirrored)
   const legs = [
@@ -380,6 +401,19 @@ function buildShell() {
   for (const [pts, prof, region] of legs) {
     const g = legShell(pts, prof);
     for (const mirror of [false, true]) add('skin', g, 0xffffff, { region, mirror, mat: { vertexColors: true, roughness: 0.85 } });
+  }
+  // Rounded joint masses break the straight-pipe silhouette at the fore knee, fetlock and hock.
+  const joints = [
+    { region: 'foreleg', at: [0.52, 0.62, 0.21], size: [0.054, 0.062, 0.05] },
+    { region: 'foreleg', at: [0.55, 0.36, 0.198], size: [0.046, 0.054, 0.045] },
+    { region: 'foreleg', at: [0.56, 0.13, 0.196], size: [0.04, 0.043, 0.04] },
+    { region: 'hindleg', at: [-0.56, 0.64, 0.2], size: [0.064, 0.078, 0.059] },
+    { region: 'hindleg', at: [-0.705, 0.4, 0.181], size: [0.049, 0.057, 0.048] },
+    { region: 'hindleg', at: [-0.645, 0.13, 0.18], size: [0.04, 0.043, 0.04] },
+  ];
+  for (const joint of joints) {
+    const g = new THREE.SphereGeometry(1, 18, 14).scale(...joint.size).translate(...joint.at);
+    for (const mirror of [false, true]) add('skin', g, 0xffffff, { region: joint.region, mirror, mat: { vertexColors: true, roughness: 0.86 } });
   }
   // tail with switch
   add('skin', tube([[-0.7, 1.08, 0], [-0.8, 1.01, 0], [-0.845, 0.8, 0], [-0.855, 0.45, 0]], 0.036, 0.036, { env: t => 1 - 0.55 * t, seg: 24, rad: 12 }), 0xffffff, { region: 'tail', mat: { vertexColors: true, roughness: 0.9 } });
@@ -647,9 +681,18 @@ function showHome() {
     const controlsHint = desktop
       ? 'Left-drag to rotate · scroll to zoom · right-drag to pan · click to identify'
       : 'Drag to rotate · pinch to zoom · two fingers to pan · tap to identify';
-    sheetBody.innerHTML = `<div class="h"><div><div class="ttl">Bovine Atlas</div><div class="lat">${controlsHint}</div></div></div>
+    const legend = Object.entries(PRIMALS).filter(([p]) => p !== 'none').map(([p, P]) =>
+      `<button class="legend-item" data-primal="${p}" style="--c:${P.color}"><span class="dot"></span><span>${esc(P.name)}</span></button>`).join('');
+    sheetBody.innerHTML = `<div class="h"><div><div class="ttl">Beef anatomy</div><div class="lat">${controlsHint}</div></div></div>
       <div class="row wrap"><span class="lbl">Fidelity</span>${Object.keys(FIDELITY).map(badge).join('')}</div>
-      <div class="fid">${esc(REVIEW_NOTE)}</div>`;
+      <div class="fid">${esc(REVIEW_NOTE)}</div>
+      <section class="desktop-primal-legend" aria-label="Beef primal regions">
+        <div class="gh">Explore the primals</div>
+        <div class="legend-grid">${legend}</div>
+        <p class="fid">Select a region to see its boundary rule and linked retail cuts.</p>
+      </section>`;
+    openSheet(!desktop);
+    return;
   }
   openSheet(true);
 }
@@ -752,7 +795,7 @@ function showSources(hl) {
     <div class="gh">What is accurate today</div>
     <p>Bone counts and identities (C7 T13 L6 S5, 13 rib pairs with 8 sternal), the order of bones in each limb, muscle names and their cut mappings, and the primal boundary rules are taken from the references.</p>
     <p>Bone positions are proportional approximations. Muscle shapes, seams and fat depth are schematic and will be replaced with segmented reference meshes.</p>
-    <div class="gh">About</div><p>Bovine Atlas ${esc(window.APP_VERSION || '')} · works fully offline · Three.js r147 (MIT).</p>`;
+    <div class="gh">About</div><p>Meat Cutter Atlas ${esc(window.APP_VERSION || '')} · works fully offline · Three.js r147 (MIT).</p>`;
   $('#panel').classList.add('open');
 }
 $('#panel').addEventListener('click', e => {
