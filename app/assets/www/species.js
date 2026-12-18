@@ -1,4 +1,4 @@
-// Species switcher (Paul-53, 12-17): Beef is built; Pork, Lamb & Goat and Chicken are outlined as "coming soon"
+// Species switcher: Beef and a schematic Chicken cuts model; Pork and Lamb & Goat are outlined as "coming soon"
 // so students can see the plan. Outlines use the standard US primal breakdowns (NAMP / USDA) and point at the
 // UFCW 367 course weeks that will feed each one's class quiz.
 (function () {
@@ -18,10 +18,19 @@
   const bar = document.createElement('div');
   bar.id = 'species';
   bar.innerHTML = `<button class="on" data-sp="beef">Beef</button>` +
-    Object.entries(SPECIES).map(([k, v]) => `<button data-sp="${k}">${v.name}<i>soon</i></button>`).join('');
+    Object.entries(SPECIES).map(([k, v]) => `<button data-sp="${k}">${v.name}${k === 'chicken' ? '<i>Preview</i>' : '<i>soon</i>'}</button>`).join('');
   document.querySelector('#top .bar').after(bar);
   bar.addEventListener('click', e => {
-    const b = e.target.closest('[data-sp]'); if (!b || b.dataset.sp === 'beef') { if (b) sheet.classList.remove('open'); return; }
+    const b = e.target.closest('[data-sp]'); if (!b) return;
+    if (b.dataset.sp === 'chicken' && window.chickenAtlas) {
+      window.chickenAtlas.activate(SPECIES.chicken);
+      for (const button of bar.children) button.classList.toggle('on', button === b);
+      return;
+    }
+    const wasChicken = window.chickenAtlas && window.chickenAtlas.active;
+    if (window.chickenAtlas) window.chickenAtlas.deactivate();
+    for (const button of bar.children) button.classList.toggle('on', button.dataset.sp === 'beef');
+    if (b.dataset.sp === 'beef') { if (!wasChicken) sheet.classList.remove('open'); return; }
     const s = SPECIES[b.dataset.sp];
     window.quizStop && window.quizStop();
     sheetBody.innerHTML = `<div class="h"><div><div class="ttl">${s.name}: coming soon</div><div class="lat">${s.weeks}</div></div>
