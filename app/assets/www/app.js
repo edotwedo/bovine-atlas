@@ -605,6 +605,7 @@ canvas.addEventListener('pointerup', e => {
   const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), dt = performance.now() - down.t;
   down = null;
   if (moved > 10 || dt > 450) return;
+  if (window.chickenAtlas && window.chickenAtlas.tap(e.clientX, e.clientY)) return;
   const hit = pick(e.clientX, e.clientY);
   onTap(hit);
 });
