@@ -87,6 +87,7 @@ input[type=range] { width: 100%; accent-color: var(--acc); height: 28px; }
 #err { position: fixed; top: 50%; left: 16px; right: 16px; color: #ff9b9b; text-align: center; }
 #splash { position: fixed; inset: 0; display: grid; place-items: center; color: var(--mut); background: var(--bg); transition: opacity .3s; }
 body.ready #splash { opacity: 0; pointer-events: none; }
+#species{display:flex;gap:6px;margin:6px 0 8px;overflow-x:auto}#species button{flex:0 0 auto;padding:5px 12px;border-radius:999px;border:1px solid #3a4152;background:#1b1f28cc;color:#cfd6e4;font:inherit;font-size:13px;display:flex;align-items:center;gap:6px}#species button.on{background:#e8e2d6;color:#15181f;border-color:#e8e2d6;font-weight:600}#species i{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}.sp-note{margin:8px 0;color:#c9d0dc;line-height:1.45}.sp-list{margin:6px 0 4px 18px;padding:0}.sp-list li{margin:6px 0}.sp-list span{display:block;color:#98a2b3;font-size:13px}
 .qmode{display:flex;gap:6px;margin:6px 0}.qmode button{flex:1;padding:6px 8px;border-radius:8px;border:1px solid #3a4152;background:#1b1f28;color:#cfd6e4;font:inherit;font-size:13px}.qmode button.on{background:#2f6fed;border-color:#2f6fed;color:#fff}
 .qscore { display: flex; gap: 14px; font-size: 13px; color: #9aa3b2; margin: 2px 0 8px; }
 .qask { font-size: 18px; line-height: 1.35; margin: 4px 0 10px; }
@@ -157,6 +158,7 @@ window.addEventListener('load', () => {
 <script src="lib/OrbitControls.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script src="species.js"></script>
 <script src="course.js"></script>
 <script src="quiz.js"></script>
 </body>
