@@ -615,18 +615,18 @@ function selectPrimal(p) {
 function selectCut(name) {
   const c = CUTS.find(x => x.name === name); if (!c) return;
   setMode('cuts', true);
-  state.cut = c; state.sel = null; state.primalSel = null; applyLook();
+  state.cut = c; state.sel = null; state.primalSel = c.muscles.length ? null : c.primal; applyLook();
   const P = PRIMALS[c.primal];
   sheetBody.innerHTML = `
     <div class="h"><div><div class="ttl">${esc(c.name)}</div><div class="lat">Retail cut · ${esc(P.name)}</div></div>
       <button class="x" data-act="close">✕</button></div>
     <div class="row">${badge('fact')}<span class="meta">cut → muscle mapping cited · muscle shapes schematic</span></div>
     <div class="row"><span class="lbl">Primal</span>${primalChip(c.primal)}</div>
-    <div class="row"><span class="lbl">From</span>${c.muscles.map(s => `<button class="chip mchip" data-sid="${s}">${esc(S[s].name)}</button>`).join('')}</div>
+    ${c.muscles.length ? '' : '<!--'}<div class="row"><span class="lbl">From</span>${c.muscles.map(s => `<button class="chip mchip" data-sid="${s}">${esc(S[s].name)}</button>`).join('')}</div>${c.muscles.length ? '' : '-->'}
     ${c.note ? `<p class="rule">${esc(c.note)}</p>` : ''}
     <p class="meta">Sources: ${c.src.map(srcTag).join(' ')}</p>
     <div class="acts"><button data-act="cutsback">All cuts</button><button data-act="focuscut">Focus</button></div>`;
-  focusOn(c.muscles);
+  if (c.muscles.length) focusOn(c.muscles);
   openSheet();
 }
 
