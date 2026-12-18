@@ -365,7 +365,7 @@ function buildShell() {
   for (const [g, region] of shell(0)) add('skin', g, 0xffffff, { region, mat: { vertexColors: true, roughness: 0.85 } });
   for (const [g, region] of shell(0.028)) add('fat', g, 0xffffff, { region, mat: { vertexColors: true, roughness: 0.5 } });
   // head
-  add('skin', tube([[1.06, 1.2, 0], [1.2, 1.1, 0], [1.33, 0.97, 0], [1.475, 0.83, 0]],
+  add('skin', tube([[1.13, 1.11, 0], [1.2, 1.1, 0], [1.33, 0.97, 0], [1.475, 0.83, 0]],
     t => 0.122 - 0.045 * t, t => 0.12 - 0.04 * t, { env: t => 0.35 + 0.65 * Math.pow(Math.sin(Math.PI * Math.min(0.94, t * 1.05 + 0.06)), 0.35), seg: 26, rad: 24, p: 2.4,
       hb: t => (0.16 - 0.07 * t) * (0.35 + 0.65 * Math.pow(Math.sin(Math.PI * Math.min(0.94, t * 1.05 + 0.06)), 0.35)) }), 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.85 } });
   for (const s of [1, -1]) { // ears (Paul-53: sideways, slightly drooping, cupped toward the front like a Hereford's)
