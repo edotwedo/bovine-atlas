@@ -6,6 +6,7 @@
 // The geometry is procedural. No structure here is a scanned or segmented specimen.
 
 const SOURCES = {
+  chart: 'Certified Angus Beef. Retail Beef Cuts chart, 2/2020 (#91-309-1), supplied in UFCW 367 Week 4 Identifying Primals.',
   budras: 'Budras KD, Habel RE, Mülling CKW, Greenough PR. Bovine Anatomy: An Illustrated Text, 2nd ed. Schlütersche, 2011.',
   getty: 'Getty R (ed.). Sisson and Grossman\'s The Anatomy of the Domestic Animals, 5th ed. W.B. Saunders, 1975.',
   nav: 'ICVGAN. Nomina Anatomica Veterinaria, 6th ed., 2017 (Latin names).',
@@ -76,9 +77,44 @@ const CUTS = [
   { name: 'Brisket (flat and point)', primal: 'brisket', muscles: ['pectoralis_profundus', 'pectoralis_superficialis'], src: ['unl', 'namp'] },
   { name: 'Outside skirt', primal: 'plate', muscles: ['diaphragm'], src: ['unl'], note: 'Costal (muscular) part of the diaphragm.' },
   { name: 'Hanger steak', primal: 'plate', muscles: ['diaphragm'], src: ['unl'], note: 'The crura (pillars) of the diaphragm. Not separated from the costal part in this model.' },
-  { name: 'Flank steak', primal: 'flank', muscles: ['rectus_abdominis'], src: ['unl', 'namp'] },
+  { name: 'Flank steak', primal: 'flank', muscles: ['rectus_abdominis'], src: ['unl', 'namp', 'chart'] },
   { name: 'Inside skirt', primal: 'flank', muscles: ['transversus_abdominis'], src: ['unl'] },
   { name: 'Fore shank', primal: 'foreshank', muscles: ['fore_shank_muscles'], src: ['namp'] },
+
+  // Week 4 retail names: retain chart labels alongside the broader atlas cuts above.
+  { name: 'Flap', primal: 'flank', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Skirt steak', primal: 'plate', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Short ribs (plate)', primal: 'plate', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Brisket flat', primal: 'brisket', muscles: ['pectoralis_profundus'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Brisket point', primal: 'brisket', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Flat iron steak', primal: 'chuck', muscles: ['infraspinatus'], src: ['chart', 'unl'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Top blade steak', primal: 'chuck', muscles: ['infraspinatus'], src: ['chart', 'unl'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Mock tender steak', primal: 'chuck', muscles: ['supraspinatus'], src: ['chart', 'unl'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Denver cut', primal: 'chuck', muscles: ['serratus_ventralis'], src: ['chart', 'unl'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Petite chuck tender roast', primal: 'chuck', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Chuck eye steak', primal: 'chuck', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Ranch steak', primal: 'chuck', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Sierra cut', primal: 'chuck', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Delmonico (ribeye steak)', primal: 'rib', muscles: ['longissimus_rib', 'spinalis'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Cowboy steak', primal: 'rib', muscles: ['longissimus_rib', 'spinalis'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Prime rib', primal: 'rib', muscles: ['longissimus_rib', 'spinalis'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Back ribs', primal: 'rib', muscles: ['intercostales'], src: ['chart', 'unl'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Rib satay', primal: 'rib', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Strip steak', primal: 'shortloin', muscles: ['longissimus_loin'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'T-bone steak', primal: 'shortloin', muscles: ['longissimus_loin', 'psoas_major'], src: ['chart', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Porterhouse steak', primal: 'shortloin', muscles: ['longissimus_loin', 'psoas_major'], src: ['chart', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Filet mignon', primal: 'shortloin', muscles: ['psoas_major'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Tri-tip roast', primal: 'sirloin', muscles: ['tensor_fasciae_latae'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Coulotte steak', primal: 'sirloin', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Ball tip steak', primal: 'sirloin', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Bottom sirloin flap meat', primal: 'sirloin', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Rump roast', primal: 'round', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Eye of round roast', primal: 'round', muscles: ['semitendinosus'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Top round London broil', primal: 'round', muscles: ['semimembranosus', 'adductor'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Sirloin tip center roast', primal: 'round', muscles: [], src: ['chart'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart. Muscle mapping is not yet verified for this entry.' },
+  { name: 'Butterfly top round steak', primal: 'round', muscles: ['semimembranosus', 'adductor'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Bottom round steak', primal: 'round', muscles: ['biceps_femoris'], src: ['chart', 'unl', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
+  { name: 'Shank cross cut', primal: 'foreshank', muscles: ['fore_shank_muscles'], src: ['chart', 'namp'], note: 'Primal assignment follows the Week 4 Retail Beef Cuts chart; muscles use the existing atlas references.' },
 ];
 
 // Muscles. path = left-side centreline (x forward, y up, z left), w = lateral half-thickness, h = other half-axis.
