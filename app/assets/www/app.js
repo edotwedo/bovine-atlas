@@ -377,8 +377,6 @@ function buildShell() {
   }
   // Face landmarks make the generic polled beef animal readable without implying a specific breed.
   // The sculpted volumes are illustrative; they are not a scanned specimen.
-  const cranium = new THREE.SphereGeometry(1, 24, 18).scale(0.14, 0.105, 0.125).translate(1.17, 1.125, 0);
-  add('skin', cranium, 0xffffff, { region: 'head', mat: { vertexColors: true, roughness: 0.86 } });
   const muzzle = new THREE.SphereGeometry(1, 24, 18).scale(0.09, 0.067, 0.112).translate(1.48, 0.833, 0);
   add('skin', muzzle, 0x603b2c, { region: 'head', mat: { roughness: 0.88 } });
   const nosePad = new THREE.SphereGeometry(1, 20, 14).scale(0.025, 0.052, 0.083).translate(1.555, 0.84, 0);
